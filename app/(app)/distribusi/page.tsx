@@ -79,7 +79,7 @@ export default async function DistribusiPage({
     picByMember.get(name)!.push(it);
   }
 
-  const teamMembers = await prisma.teamMember.findMany({
+  const allTeamMembers = await prisma.teamMember.findMany({
     where: { leadId: session!.user.id },
     include: {
       assignments: {
@@ -97,6 +97,21 @@ export default async function DistribusiPage({
       },
     },
     orderBy: { name: "asc" },
+  });
+
+  // Hide members who went inactive on/before this quarter's start (quarter q →
+  // starts month (q-1)*3+1). People who left later, or are still active, stay.
+  const quarterStart = new Date(selectedQuarter.year, (selectedQuarter.quarter - 1) * 3, 1);
+  const tmUserIds = allTeamMembers.map((m) => m.userId).filter(Boolean) as string[];
+  const tmProfiles = tmUserIds.length
+    ? await prisma.feedbackProfile.findMany({ where: { userId: { in: tmUserIds } }, select: { userId: true, active: true, inactiveAt: true } })
+    : [];
+  const tmStatus = new Map(tmProfiles.map((p) => [p.userId, p]));
+  const teamMembers = allTeamMembers.filter((m) => {
+    const prof = m.userId ? tmStatus.get(m.userId) : undefined;
+    if (!prof || prof.active) return true;
+    if (!prof.inactiveAt) return false;
+    return new Date(prof.inactiveAt) > quarterStart;
   });
 
   return (

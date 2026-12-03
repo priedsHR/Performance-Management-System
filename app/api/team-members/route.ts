@@ -14,7 +14,19 @@ export async function GET() {
     },
     orderBy: { name: "asc" },
   });
-  return NextResponse.json(members);
+
+  // Attach the member's 360-profile active status + inactive date so OKR pickers
+  // can hide people who left — but only for quarters after their inactive date.
+  const userIds = members.map((m) => m.userId).filter(Boolean) as string[];
+  const profiles = userIds.length
+    ? await prisma.feedbackProfile.findMany({ where: { userId: { in: userIds } }, select: { userId: true, active: true, inactiveAt: true } })
+    : [];
+  const byUser = new Map(profiles.map((p) => [p.userId, p]));
+  const withStatus = members.map((m) => {
+    const prof = m.userId ? byUser.get(m.userId) : undefined;
+    return { ...m, active: prof ? prof.active : true, inactiveAt: prof?.inactiveAt ? prof.inactiveAt.toISOString() : null };
+  });
+  return NextResponse.json(withStatus);
 }
 
 export async function POST(req: NextRequest) {

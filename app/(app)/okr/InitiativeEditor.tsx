@@ -16,7 +16,7 @@ type Initiative = {
   pic?: Pic;
   monthly?: Monthly[];
 };
-type TeamMember = { id: string; name: string };
+type TeamMember = { id: string; name: string; active?: boolean; inactiveAt?: string | null };
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -58,8 +58,20 @@ export default function InitiativeEditor({
       .finally(() => setLoaded(true));
     fetch("/api/team-members")
       .then((r) => (r.ok ? r.json() : []))
-      .then((d: TeamMember[]) => setTeam(Array.isArray(d) ? d.map((m) => ({ id: m.id, name: m.name })) : []))
+      .then((d: TeamMember[]) => {
+        if (!Array.isArray(d)) return setTeam([]);
+        // Hide members who went inactive on/before this quarter's start; a member
+        // who left later (or is still active) stays selectable for this quarter.
+        const quarterStart = useMonthly && months ? new Date(year!, months[0] - 1, 1) : null;
+        const visible = d.filter((m) => {
+          if (m.active !== false) return true;
+          if (!m.inactiveAt || !quarterStart) return false;
+          return new Date(m.inactiveAt) > quarterStart;
+        });
+        setTeam(visible.map((m) => ({ id: m.id, name: m.name })));
+      })
       .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keyResultId]);
 
   // Roll this KR's achievement up to the parent whenever initiatives change.
