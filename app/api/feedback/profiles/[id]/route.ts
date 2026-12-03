@@ -30,9 +30,18 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (body.managerId !== undefined) data.managerId = body.managerId || null;
   if (body.active !== undefined) {
     data.active = !!body.active;
-    // Record when they became inactive (e.g. resigned); clear it on reactivation.
-    if (!body.active && profile.active) data.inactiveAt = new Date();
-    if (body.active) data.inactiveAt = null;
+    if (body.active) {
+      data.inactiveAt = null; // reactivated
+    } else {
+      // Effective inactive date — use the one provided, else keep existing, else today.
+      const raw = body.inactiveAt;
+      const d = raw ? new Date(raw) : (profile.inactiveAt ?? new Date());
+      data.inactiveAt = isNaN(d.getTime()) ? new Date() : d;
+    }
+  } else if (body.inactiveAt !== undefined && !profile.active) {
+    // Editing just the inactive date of an already-inactive employee.
+    const d = body.inactiveAt ? new Date(body.inactiveAt) : null;
+    data.inactiveAt = d && !isNaN(d.getTime()) ? d : null;
   }
 
   await prisma.feedbackProfile.update({ where: { id }, data });

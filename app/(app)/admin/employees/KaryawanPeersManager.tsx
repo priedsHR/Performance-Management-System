@@ -27,7 +27,7 @@ interface ManualPair { id: string; raterId: string; raterName: string; rateeId: 
 
 const CATS: Category[] = ["CORE", "LEADERSHIP", "JOB_FAMILY", "TECHNICAL"];
 
-const blankForm = { name: "", email: "", password: "", role: "MEMBER", department: "", position: "", level: "", targetMode: "auto", managerId: "", active: true };
+const blankForm = { name: "", email: "", password: "", role: "MEMBER", department: "", position: "", level: "", targetMode: "auto", managerId: "", active: true, inactiveAt: "" };
 
 const inp = "w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white transition";
 const btnPrimary = "flex items-center gap-2 bg-[#0b8ec4] text-white hover:bg-[#097eb9] font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm hover:shadow-sm active:shadow-sm transition-all duration-75";
@@ -87,7 +87,7 @@ export default function EmployeePeersManager() {
 
   function startNew() { setForm({ ...blankForm }); setSelected(new Set()); setEditing("new"); setEditUserId(null); setPeerCands(null); setMsg(""); }
   function startEdit(p: Profile) {
-    setForm({ name: p.name, email: p.email, password: "", role: p.role, department: p.department || "", position: p.position || "", level: p.level || "", targetMode: p.targetLevel == null ? "none" : String(p.targetLevel), managerId: p.managerId || "", active: p.active });
+    setForm({ name: p.name, email: p.email, password: "", role: p.role, department: p.department || "", position: p.position || "", level: p.level || "", targetMode: p.targetLevel == null ? "none" : String(p.targetLevel), managerId: p.managerId || "", active: p.active, inactiveAt: p.inactiveAt ? p.inactiveAt.slice(0, 10) : "" });
     setSelected(new Set(p.competencyIds));
     setEditing(p.id); setEditUserId(p.userId); setMsg("");
     setPeerCands(null); setShowOtherDepts(false);
@@ -133,10 +133,17 @@ export default function EmployeePeersManager() {
   // removes/returns them from new assessments going forward.
   async function toggleActive(p: Profile) {
     const next = !p.active;
-    if (next === false && !confirm(`Set "${p.name}" as INACTIVE?\n\nThey keep all their past 360 results, but won't appear in new assessments (as rater or ratee) from now on.`)) return;
+    let inactiveAt: string | undefined;
+    if (next === false) {
+      const today = new Date().toISOString().slice(0, 10);
+      const entered = prompt(`Set "${p.name}" as INACTIVE.\n\nEffective inactive date (YYYY-MM-DD):\nThey keep all past data, but are excluded from new 360 & OKR from this date.`, today);
+      if (entered === null) return; // cancelled
+      const d = new Date(entered);
+      inactiveAt = isNaN(d.getTime()) ? today : entered;
+    }
     await fetch(`/api/feedback/profiles/${p.id}`, {
       method: "PATCH", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ active: next }),
+      body: JSON.stringify({ active: next, inactiveAt }),
     });
     await load();
   }
@@ -259,11 +266,17 @@ export default function EmployeePeersManager() {
                   </select>
                 </div>
                 <div><label className="block text-xs font-medium text-slate-500 mb-1.5">Status</label>
-                  <select value={form.active ? "active" : "inactive"} onChange={(e) => setForm({ ...form, active: e.target.value === "active" })} className={inp}>
+                  <select value={form.active ? "active" : "inactive"} onChange={(e) => setForm({ ...form, active: e.target.value === "active", inactiveAt: e.target.value === "inactive" && !form.inactiveAt ? new Date().toISOString().slice(0, 10) : form.inactiveAt })} className={inp}>
                     <option value="active">Active</option>
                     <option value="inactive">Inactive (resigned — keeps past data)</option>
                   </select>
-                  <p className="text-[11px] text-slate-400 mt-1">Inactive employees are excluded from new 360 assessments; their past results remain.</p>
+                  {!form.active && (
+                    <div className="mt-2">
+                      <label className="block text-xs font-medium text-slate-500 mb-1.5">Effective inactive date</label>
+                      <input type="date" value={form.inactiveAt} onChange={(e) => setForm({ ...form, inactiveAt: e.target.value })} className={inp} />
+                    </div>
+                  )}
+                  <p className="text-[11px] text-slate-400 mt-1">Inactive employees are excluded from new 360 assessments and OKR pickers from this date; their past results remain.</p>
                 </div>
               </div>
 
