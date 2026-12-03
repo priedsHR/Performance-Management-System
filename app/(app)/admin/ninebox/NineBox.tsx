@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 
-interface Opt { id: string; name: string; isActive: boolean }
 interface Row {
   userId: string; name: string; position: string | null; department: string | null;
   score360: number | null; okr: number | null; potential: number | null; performance: number | null;
+  periodsUsed?: number; quartersUsed?: number;
 }
 
 // [potential][performance] per the PRIEDS concept deck
@@ -32,21 +32,21 @@ const BOX_COLOR = [
   ["bg-slate-50 border-slate-200", "bg-teal-50 border-teal-200", "bg-emerald-50 border-emerald-300"],
 ];
 
-export default function NineBox({ periods, quarters }: { periods: Opt[]; quarters: Opt[] }) {
-  const [periodId, setPeriodId] = useState(periods.find((p) => p.isActive)?.id ?? periods[0]?.id ?? "");
-  const [quarterId, setQuarterId] = useState(quarters.find((q) => q.isActive)?.id ?? quarters[0]?.id ?? "");
+export default function NineBox({ years }: { years: number[] }) {
+  const [year, setYear] = useState(years[0] ?? new Date().getFullYear());
   const [rows, setRows] = useState<Row[]>([]);
+  const [meta, setMeta] = useState<{ periods: string[]; quarters: string[] }>({ periods: [], quarters: [] });
   const [loading, setLoading] = useState(false);
   const [openBox, setOpenBox] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!periodId || !quarterId) return;
+    if (!year) return;
     setLoading(true);
-    fetch(`/api/ninebox?periodId=${periodId}&quarterId=${quarterId}`)
+    fetch(`/api/ninebox?year=${year}`)
       .then((r) => r.json())
-      .then((d) => setRows(d.rows || []))
+      .then((d) => { setRows(d.rows || []); setMeta({ periods: d.periods || [], quarters: d.quarters || [] }); })
       .finally(() => setLoading(false));
-  }, [periodId, quarterId]);
+  }, [year]);
 
   const placed = rows.filter((r) => r.potential != null && r.performance != null);
   const unplaced = rows.filter((r) => r.potential == null || r.performance == null);
@@ -59,16 +59,14 @@ export default function NineBox({ periods, quarters }: { periods: Opt[]; quarter
     <div className="space-y-4">
       <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap gap-3 items-end">
         <div>
-          <label className="block text-xs text-slate-400 mb-1">360 Period (potential)</label>
-          <select value={periodId} onChange={(e) => setPeriodId(e.target.value)} className={sel}>
-            {periods.map((p) => <option key={p.id} value={p.id}>{p.name}{p.isActive ? " (active)" : ""}</option>)}
+          <label className="block text-xs text-slate-400 mb-1">Year</label>
+          <select value={year} onChange={(e) => setYear(Number(e.target.value))} className={sel}>
+            {years.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
         </div>
-        <div>
-          <label className="block text-xs text-slate-400 mb-1">OKR Quarter (performance)</label>
-          <select value={quarterId} onChange={(e) => setQuarterId(e.target.value)} className={sel}>
-            {quarters.map((q) => <option key={q.id} value={q.id}>{q.name}{q.isActive ? " (active)" : ""}</option>)}
-          </select>
+        <div className="pb-1 text-[11px] text-slate-400 leading-snug">
+          {meta.periods.length > 0 && <p>360: {meta.periods.join(" + ")}</p>}
+          {meta.quarters.length > 0 && <p>OKR: {meta.quarters.join(" + ")}</p>}
         </div>
         {loading && <span className="text-sm text-slate-400 pb-2">Calculating…</span>}
       </div>

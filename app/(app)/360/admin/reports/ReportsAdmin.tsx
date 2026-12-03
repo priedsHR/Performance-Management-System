@@ -56,22 +56,61 @@ export default function ReportsAdmin() {
       .finally(() => setLoading(false));
   }, [periodId]);
 
+  function exportSummaryCsv() {
+    const periodName = periods.find((p) => p.id === periodId)?.name ?? "period";
+    const header = ["Name", "Position", "Department", "Overall Score", "Band", "Responses"];
+    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const lines = [header.join(",")];
+    for (const r of rows) {
+      lines.push([r.name, r.position ?? "", r.department ?? "", r.overall == null ? "" : r.overall.toFixed(2), r.band.label, r.responseCount].map(esc).join(","));
+    }
+    const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `360-summary-${periodName.replace(/[^a-z0-9]+/gi, "-")}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className="space-y-4">
-      {/* Period selector */}
+      {/* Period selector + export */}
       <div className="bg-white border border-slate-200 rounded-2xl p-5">
-        <label className="block text-xs font-medium text-slate-500 mb-1.5">Select Period</label>
-        <select
-          value={periodId}
-          onChange={(e) => setPeriodId(e.target.value)}
-          className="border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white w-full max-w-xs"
-        >
-          {periods.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}{p.isActive ? " (Active)" : ""}
-            </option>
-          ))}
-        </select>
+        <div className="flex items-end justify-between flex-wrap gap-3">
+          <div>
+            <label className="block text-xs font-medium text-slate-500 mb-1.5">Select Period</label>
+            <select
+              value={periodId}
+              onChange={(e) => setPeriodId(e.target.value)}
+              className="border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white w-full max-w-xs"
+            >
+              {periods.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}{p.isActive ? " (Active)" : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={exportSummaryCsv}
+              disabled={rows.length === 0}
+              className="text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+              title="Download the score summary as a spreadsheet"
+            >
+              Export summary (CSV)
+            </button>
+            <a
+              href={periodId ? `/api/feedback/export?periodId=${periodId}` : undefined}
+              className={`text-xs font-semibold px-3 py-2.5 rounded-xl bg-[#097eb9] text-white hover:bg-[#0b6fa3] ${periodId ? "" : "pointer-events-none opacity-40"}`}
+              title="Download a full backup of all 360 responses & comments for this period"
+            >
+              Download full backup (JSON)
+            </a>
+          </div>
+        </div>
+        <p className="text-[11px] text-slate-400 mt-2">The JSON backup contains every response and comment for this period — keep a copy so the data is never lost.</p>
       </div>
 
       {/* search / filter / sort */}
