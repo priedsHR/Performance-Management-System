@@ -42,6 +42,7 @@ export async function GET() {
       managerId: p.managerId,
       managerName: p.manager?.name ?? null,
       active: p.active,
+      inactiveAt: p.inactiveAt ? p.inactiveAt.toISOString() : null,
       competencyIds: p.competencies.map((c) => c.competencyId),
     }))
   );

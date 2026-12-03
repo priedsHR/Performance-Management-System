@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Edit2, Trash2, Filter, Search } from "lucide-react";
+import { Edit2, Trash2, Filter, Search, UserX, UserCheck } from "lucide-react";
 import { DEPARTMENTS, LEVELS, CATEGORY_LABEL, type Category } from "@/lib/feedback/library";
 
 interface Profile {
@@ -18,6 +18,7 @@ interface Profile {
   managerId: string | null;
   managerName: string | null;
   active: boolean;
+  inactiveAt?: string | null;
   competencyIds: string[];
 }
 interface Comp { id: string; code: string; name: string; category: Category; department: string | null; active: boolean }
@@ -125,6 +126,18 @@ export default function EmployeePeersManager() {
   async function del(p: Profile) {
     const withUser = confirm(`Delete the 360 profile of "${p.name}".\n\nOK = also delete the login account.\nCancel = delete only the 360 profile.`);
     await fetch(`/api/feedback/profiles/${p.id}${withUser ? "?withUser=1" : ""}`, { method: "DELETE" });
+    await load();
+  }
+
+  // Deactivate (e.g. resigned) or reactivate — keeps all past 360 data, and
+  // removes/returns them from new assessments going forward.
+  async function toggleActive(p: Profile) {
+    const next = !p.active;
+    if (next === false && !confirm(`Set "${p.name}" as INACTIVE?\n\nThey keep all their past 360 results, but won't appear in new assessments (as rater or ratee) from now on.`)) return;
+    await fetch(`/api/feedback/profiles/${p.id}`, {
+      method: "PATCH", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ active: next }),
+    });
     await load();
   }
 
@@ -244,6 +257,13 @@ export default function EmployeePeersManager() {
                     <option value="">— none —</option>
                     {users.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
                   </select>
+                </div>
+                <div><label className="block text-xs font-medium text-slate-500 mb-1.5">Status</label>
+                  <select value={form.active ? "active" : "inactive"} onChange={(e) => setForm({ ...form, active: e.target.value === "active" })} className={inp}>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive (resigned — keeps past data)</option>
+                  </select>
+                  <p className="text-[11px] text-slate-400 mt-1">Inactive employees are excluded from new 360 assessments; their past results remain.</p>
                 </div>
               </div>
 
@@ -366,19 +386,25 @@ export default function EmployeePeersManager() {
                     {emps.map((p) => (
                       <tr key={p.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/50 transition">
                         <td className="px-5 py-3">
-                          <p className={`font-medium ${p.active ? "text-slate-800" : "text-slate-300"}`}>
+                          <p className={`font-medium ${p.active ? "text-slate-800" : "text-slate-400"}`}>
                             {p.name}
                             {p.isManager && <span className="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-600 border border-amber-200">lead</span>}
+                            {!p.active && <span className="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">Inactive</span>}
                           </p>
-                          <p className="text-[11px] text-slate-400">{p.email}</p>
+                          <p className="text-[11px] text-slate-400">{p.email}{!p.active && p.inactiveAt ? ` · inactive since ${new Date(p.inactiveAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : ""}</p>
                         </td>
                         <td className="px-5 py-3 text-slate-500 text-xs">{p.position || "—"}</td>
                         <td className="px-5 py-3 text-slate-500 text-xs">{p.managerName || "—"}</td>
                         <td className="px-5 py-3 text-center text-slate-500">{p.competencyIds.length}</td>
                         <td className="px-5 py-3 text-right">
                           <div className="flex items-center justify-end gap-1">
-                            <button onClick={() => startEdit(p)} className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 shadow-sm hover:shadow-sm transition-all duration-75"><Edit2 size={13} /></button>
-                            <button onClick={() => del(p)} className="text-slate-300 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 shadow-sm hover:shadow-sm transition-all duration-75"><Trash2 size={13} /></button>
+                            <button onClick={() => startEdit(p)} title="Edit" className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 shadow-sm hover:shadow-sm transition-all duration-75"><Edit2 size={13} /></button>
+                            {p.active ? (
+                              <button onClick={() => toggleActive(p)} title="Set inactive (resigned) — keeps past data" className="text-slate-400 hover:text-amber-600 p-1.5 rounded-lg hover:bg-amber-50 shadow-sm hover:shadow-sm transition-all duration-75"><UserX size={13} /></button>
+                            ) : (
+                              <button onClick={() => toggleActive(p)} title="Reactivate" className="text-slate-400 hover:text-emerald-600 p-1.5 rounded-lg hover:bg-emerald-50 shadow-sm hover:shadow-sm transition-all duration-75"><UserCheck size={13} /></button>
+                            )}
+                            <button onClick={() => del(p)} title="Delete" className="text-slate-300 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 shadow-sm hover:shadow-sm transition-all duration-75"><Trash2 size={13} /></button>
                           </div>
                         </td>
                       </tr>

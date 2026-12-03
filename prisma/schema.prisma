@@ -255,6 +255,7 @@ model FeedbackProfile {
   managerId    String? // superordinate (a User id)
   manager      User?               @relation("FeedbackManager", fields: [managerId], references: [id], onDelete: SetNull)
   active       Boolean             @default(true)
+  inactiveAt   DateTime? // set when deactivated (e.g. resigned); past data is kept
   competencies ProfileCompetency[]
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt

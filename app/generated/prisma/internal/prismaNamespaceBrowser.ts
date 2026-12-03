@@ -293,6 +293,7 @@ export const FeedbackProfileScalarFieldEnum = {
   isManager: 'isManager',
   managerId: 'managerId',
   active: 'active',
+  inactiveAt: 'inactiveAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

@@ -28,7 +28,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (body.role && ["ADMIN", "LEAD", "MEMBER"].includes(body.role))
     data.isManager = body.role === "LEAD" || body.role === "ADMIN";
   if (body.managerId !== undefined) data.managerId = body.managerId || null;
-  if (body.active !== undefined) data.active = !!body.active;
+  if (body.active !== undefined) {
+    data.active = !!body.active;
+    // Record when they became inactive (e.g. resigned); clear it on reactivation.
+    if (!body.active && profile.active) data.inactiveAt = new Date();
+    if (body.active) data.inactiveAt = null;
+  }
 
   await prisma.feedbackProfile.update({ where: { id }, data });
 

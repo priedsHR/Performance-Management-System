@@ -44,6 +44,7 @@ export type FeedbackProfileMinAggregateOutputType = {
   isManager: boolean | null
   managerId: string | null
   active: boolean | null
+  inactiveAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,6 +59,7 @@ export type FeedbackProfileMaxAggregateOutputType = {
   isManager: boolean | null
   managerId: string | null
   active: boolean | null
+  inactiveAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -72,6 +74,7 @@ export type FeedbackProfileCountAggregateOutputType = {
   isManager: number
   managerId: number
   active: number
+  inactiveAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -96,6 +99,7 @@ export type FeedbackProfileMinAggregateInputType = {
   isManager?: true
   managerId?: true
   active?: true
+  inactiveAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -110,6 +114,7 @@ export type FeedbackProfileMaxAggregateInputType = {
   isManager?: true
   managerId?: true
   active?: true
+  inactiveAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -124,6 +129,7 @@ export type FeedbackProfileCountAggregateInputType = {
   isManager?: true
   managerId?: true
   active?: true
+  inactiveAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -225,6 +231,7 @@ export type FeedbackProfileGroupByOutputType = {
   isManager: boolean
   managerId: string | null
   active: boolean
+  inactiveAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: FeedbackProfileCountAggregateOutputType | null
@@ -262,6 +269,7 @@ export type FeedbackProfileWhereInput = {
   isManager?: Prisma.BoolFilter<"FeedbackProfile"> | boolean
   managerId?: Prisma.StringNullableFilter<"FeedbackProfile"> | string | null
   active?: Prisma.BoolFilter<"FeedbackProfile"> | boolean
+  inactiveAt?: Prisma.DateTimeNullableFilter<"FeedbackProfile"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"FeedbackProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FeedbackProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -279,6 +287,7 @@ export type FeedbackProfileOrderByWithRelationInput = {
   isManager?: Prisma.SortOrder
   managerId?: Prisma.SortOrderInput | Prisma.SortOrder
   active?: Prisma.SortOrder
+  inactiveAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -299,6 +308,7 @@ export type FeedbackProfileWhereUniqueInput = Prisma.AtLeast<{
   isManager?: Prisma.BoolFilter<"FeedbackProfile"> | boolean
   managerId?: Prisma.StringNullableFilter<"FeedbackProfile"> | string | null
   active?: Prisma.BoolFilter<"FeedbackProfile"> | boolean
+  inactiveAt?: Prisma.DateTimeNullableFilter<"FeedbackProfile"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"FeedbackProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FeedbackProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -316,6 +326,7 @@ export type FeedbackProfileOrderByWithAggregationInput = {
   isManager?: Prisma.SortOrder
   managerId?: Prisma.SortOrderInput | Prisma.SortOrder
   active?: Prisma.SortOrder
+  inactiveAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.FeedbackProfileCountOrderByAggregateInput
@@ -338,6 +349,7 @@ export type FeedbackProfileScalarWhereWithAggregatesInput = {
   isManager?: Prisma.BoolWithAggregatesFilter<"FeedbackProfile"> | boolean
   managerId?: Prisma.StringNullableWithAggregatesFilter<"FeedbackProfile"> | string | null
   active?: Prisma.BoolWithAggregatesFilter<"FeedbackProfile"> | boolean
+  inactiveAt?: Prisma.DateTimeNullableWithAggregatesFilter<"FeedbackProfile"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"FeedbackProfile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"FeedbackProfile"> | Date | string
 }
@@ -350,6 +362,7 @@ export type FeedbackProfileCreateInput = {
   targetLevel?: number | null
   isManager?: boolean
   active?: boolean
+  inactiveAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutFeedbackProfileInput
@@ -367,6 +380,7 @@ export type FeedbackProfileUncheckedCreateInput = {
   isManager?: boolean
   managerId?: string | null
   active?: boolean
+  inactiveAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   competencies?: Prisma.ProfileCompetencyUncheckedCreateNestedManyWithoutProfileInput
@@ -380,6 +394,7 @@ export type FeedbackProfileUpdateInput = {
   targetLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isManager?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inactiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutFeedbackProfileNestedInput
@@ -397,6 +412,7 @@ export type FeedbackProfileUncheckedUpdateInput = {
   isManager?: Prisma.BoolFieldUpdateOperationsInput | boolean
   managerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inactiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   competencies?: Prisma.ProfileCompetencyUncheckedUpdateManyWithoutProfileNestedInput
@@ -412,6 +428,7 @@ export type FeedbackProfileCreateManyInput = {
   isManager?: boolean
   managerId?: string | null
   active?: boolean
+  inactiveAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -424,6 +441,7 @@ export type FeedbackProfileUpdateManyMutationInput = {
   targetLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isManager?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inactiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -438,6 +456,7 @@ export type FeedbackProfileUncheckedUpdateManyInput = {
   isManager?: Prisma.BoolFieldUpdateOperationsInput | boolean
   managerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inactiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -467,6 +486,7 @@ export type FeedbackProfileCountOrderByAggregateInput = {
   isManager?: Prisma.SortOrder
   managerId?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  inactiveAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -485,6 +505,7 @@ export type FeedbackProfileMaxOrderByAggregateInput = {
   isManager?: Prisma.SortOrder
   managerId?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  inactiveAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -499,6 +520,7 @@ export type FeedbackProfileMinOrderByAggregateInput = {
   isManager?: Prisma.SortOrder
   managerId?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  inactiveAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -608,6 +630,7 @@ export type FeedbackProfileCreateWithoutUserInput = {
   targetLevel?: number | null
   isManager?: boolean
   active?: boolean
+  inactiveAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   manager?: Prisma.UserCreateNestedOneWithoutManagedProfilesInput
@@ -623,6 +646,7 @@ export type FeedbackProfileUncheckedCreateWithoutUserInput = {
   isManager?: boolean
   managerId?: string | null
   active?: boolean
+  inactiveAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   competencies?: Prisma.ProfileCompetencyUncheckedCreateNestedManyWithoutProfileInput
@@ -641,6 +665,7 @@ export type FeedbackProfileCreateWithoutManagerInput = {
   targetLevel?: number | null
   isManager?: boolean
   active?: boolean
+  inactiveAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutFeedbackProfileInput
@@ -656,6 +681,7 @@ export type FeedbackProfileUncheckedCreateWithoutManagerInput = {
   targetLevel?: number | null
   isManager?: boolean
   active?: boolean
+  inactiveAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   competencies?: Prisma.ProfileCompetencyUncheckedCreateNestedManyWithoutProfileInput
@@ -690,6 +716,7 @@ export type FeedbackProfileUpdateWithoutUserInput = {
   targetLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isManager?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inactiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   manager?: Prisma.UserUpdateOneWithoutManagedProfilesNestedInput
@@ -705,6 +732,7 @@ export type FeedbackProfileUncheckedUpdateWithoutUserInput = {
   isManager?: Prisma.BoolFieldUpdateOperationsInput | boolean
   managerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inactiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   competencies?: Prisma.ProfileCompetencyUncheckedUpdateManyWithoutProfileNestedInput
@@ -739,6 +767,7 @@ export type FeedbackProfileScalarWhereInput = {
   isManager?: Prisma.BoolFilter<"FeedbackProfile"> | boolean
   managerId?: Prisma.StringNullableFilter<"FeedbackProfile"> | string | null
   active?: Prisma.BoolFilter<"FeedbackProfile"> | boolean
+  inactiveAt?: Prisma.DateTimeNullableFilter<"FeedbackProfile"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"FeedbackProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FeedbackProfile"> | Date | string
 }
@@ -751,6 +780,7 @@ export type FeedbackProfileCreateWithoutCompetenciesInput = {
   targetLevel?: number | null
   isManager?: boolean
   active?: boolean
+  inactiveAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutFeedbackProfileInput
@@ -767,6 +797,7 @@ export type FeedbackProfileUncheckedCreateWithoutCompetenciesInput = {
   isManager?: boolean
   managerId?: string | null
   active?: boolean
+  inactiveAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -795,6 +826,7 @@ export type FeedbackProfileUpdateWithoutCompetenciesInput = {
   targetLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isManager?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inactiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutFeedbackProfileNestedInput
@@ -811,6 +843,7 @@ export type FeedbackProfileUncheckedUpdateWithoutCompetenciesInput = {
   isManager?: Prisma.BoolFieldUpdateOperationsInput | boolean
   managerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inactiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -824,6 +857,7 @@ export type FeedbackProfileCreateManyManagerInput = {
   targetLevel?: number | null
   isManager?: boolean
   active?: boolean
+  inactiveAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -836,6 +870,7 @@ export type FeedbackProfileUpdateWithoutManagerInput = {
   targetLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isManager?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inactiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutFeedbackProfileNestedInput
@@ -851,6 +886,7 @@ export type FeedbackProfileUncheckedUpdateWithoutManagerInput = {
   targetLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isManager?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inactiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   competencies?: Prisma.ProfileCompetencyUncheckedUpdateManyWithoutProfileNestedInput
@@ -865,6 +901,7 @@ export type FeedbackProfileUncheckedUpdateManyWithoutManagerInput = {
   targetLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isManager?: Prisma.BoolFieldUpdateOperationsInput | boolean
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inactiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -910,6 +947,7 @@ export type FeedbackProfileSelect<ExtArgs extends runtime.Types.Extensions.Inter
   isManager?: boolean
   managerId?: boolean
   active?: boolean
+  inactiveAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -928,6 +966,7 @@ export type FeedbackProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   isManager?: boolean
   managerId?: boolean
   active?: boolean
+  inactiveAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -944,6 +983,7 @@ export type FeedbackProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   isManager?: boolean
   managerId?: boolean
   active?: boolean
+  inactiveAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -960,11 +1000,12 @@ export type FeedbackProfileSelectScalar = {
   isManager?: boolean
   managerId?: boolean
   active?: boolean
+  inactiveAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type FeedbackProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "department" | "position" | "level" | "targetLevel" | "isManager" | "managerId" | "active" | "createdAt" | "updatedAt", ExtArgs["result"]["feedbackProfile"]>
+export type FeedbackProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "department" | "position" | "level" | "targetLevel" | "isManager" | "managerId" | "active" | "inactiveAt" | "createdAt" | "updatedAt", ExtArgs["result"]["feedbackProfile"]>
 export type FeedbackProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   manager?: boolean | Prisma.FeedbackProfile$managerArgs<ExtArgs>
@@ -997,6 +1038,7 @@ export type $FeedbackProfilePayload<ExtArgs extends runtime.Types.Extensions.Int
     isManager: boolean
     managerId: string | null
     active: boolean
+    inactiveAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["feedbackProfile"]>
@@ -1434,6 +1476,7 @@ export interface FeedbackProfileFieldRefs {
   readonly isManager: Prisma.FieldRef<"FeedbackProfile", 'Boolean'>
   readonly managerId: Prisma.FieldRef<"FeedbackProfile", 'String'>
   readonly active: Prisma.FieldRef<"FeedbackProfile", 'Boolean'>
+  readonly inactiveAt: Prisma.FieldRef<"FeedbackProfile", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"FeedbackProfile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"FeedbackProfile", 'DateTime'>
 }
