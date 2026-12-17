@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { SCALE, CATEGORY_LABEL, type Category } from "@/lib/feedback/library";
 
@@ -53,6 +53,8 @@ export default function MyAssessment() {
   const [saving, setSaving] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [openInd, setOpenInd] = useState<Set<string>>(new Set());
+  const [missingCats, setMissingCats] = useState<Set<string>>(new Set()); // `${ratee}:${cat}` with empty feedback
+  const commentRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
   const [msg, setMsg] = useState("");
 
   async function load() {
@@ -83,6 +85,8 @@ export default function MyAssessment() {
   }
   function setComment(ratee: string, cat: string, v: string) {
     setComments((s) => ({ ...s, [ratee]: { ...(s[ratee] || {}), [cat]: v } }));
+    if (v.trim() && missingCats.has(`${ratee}:${cat}`))
+      setMissingCats((prev) => { const n = new Set(prev); n.delete(`${ratee}:${cat}`); return n; });
   }
   function toggleInd(id: string) {
     setOpenInd((prev) => {
@@ -100,12 +104,18 @@ export default function MyAssessment() {
         const answered = scores[ratee] || {};
         if (t.competencies.some((c) => answered[c.id] == null)) {
           setMsg("Please rate all competencies before submitting.");
+          alert("You still have competencies without a score. Please rate every competency, then submit.");
           return;
         }
         const cats = CAT_ORDER.filter((cat) => t.competencies.some((c) => c.category === cat));
         const missing = cats.filter((cat) => !(comments[ratee]?.[cat] || "").trim());
         if (missing.length) {
-          setMsg(`Please add feedback (why the scores & what to improve) for: ${missing.map((c) => CATEGORY_LABEL[c]).join(", ")}.`);
+          const labels = missing.map((c) => CATEGORY_LABEL[c]).join(", ");
+          setMsg(`Please add feedback (why the scores & what to improve) for: ${labels}.`);
+          // Highlight the empty comment boxes and scroll to the first one.
+          setMissingCats(new Set(missing.map((c) => `${ratee}:${c}`)));
+          setTimeout(() => commentRefs.current[`${ratee}:${missing[0]}`]?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+          alert(`Can't submit yet — the feedback note is still empty for: ${labels}.\n\nPlease fill the highlighted feedback box, then submit.`);
           return;
         }
       }
@@ -230,14 +240,15 @@ export default function MyAssessment() {
                       })}
                     </div>
                     <div className="mt-2">
-                      <label className="block text-[11px] text-slate-400 mb-1">Feedback for {CATEGORY_LABEL[cat]} <span className="text-red-400">*</span> — why these scores & what to improve</label>
+                      <label className={`block text-[11px] mb-1 ${missingCats.has(`${t.rateeUserId}:${cat}`) ? "text-red-500 font-semibold" : "text-slate-400"}`}>Feedback for {CATEGORY_LABEL[cat]} <span className="text-red-400">*</span> — why these scores & what to improve{missingCats.has(`${t.rateeUserId}:${cat}`) ? " · required" : ""}</label>
                       <textarea
+                        ref={(el) => { commentRefs.current[`${t.rateeUserId}:${cat}`] = el; }}
                         value={comments[t.rateeUserId]?.[cat] || ""}
                         onChange={(e) => setComment(t.rateeUserId, cat, e.target.value)}
                         readOnly={t.submitted}
                         rows={2}
                         placeholder="Explain why you chose these scores (concrete examples) and what this person should improve…"
-                        className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm read-only:bg-slate-50 read-only:text-slate-500"
+                        className={`w-full border rounded-lg px-3 py-2 text-sm read-only:bg-slate-50 read-only:text-slate-500 ${missingCats.has(`${t.rateeUserId}:${cat}`) ? "border-red-400 ring-2 ring-red-200" : "border-slate-200"}`}
                       />
                     </div>
                   </div>
